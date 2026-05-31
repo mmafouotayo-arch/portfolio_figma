@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portfolio Photo</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=Montserrat:wght@300;400;500&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f5f3ef;
+    --dark: #1a1a18;
+    --accent: #c8a96e;
+    --text: #3a3a36;
+    --muted: #8a8a80;
+    --card-gap: 16px;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 28px 48px;
+    border-bottom: 1px solid rgba(0,0,0,0.08);
+    background: var(--bg);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.6rem;
+    font-weight: 300;
+    letter-spacing: 0.08em;
+    color: var(--dark);
+  }
+  nav {
+    display: flex;
+    gap: 32px;
+    font-size: 0.78rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  nav a {
+    text-decoration: none;
+    color: inherit;
+    transition: color 0.2s;
+    cursor: pointer;
+  }
+  nav a:hover { color: var(--dark); }
+
+  /* ── HERO ── */
+  .hero {
+    padding: 64px 48px 40px;
+  }
+  .hero h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2.8rem, 5vw, 5rem);
+    font-weight: 300;
+    font-style: italic;
+    color: var(--dark);
+    line-height: 1.1;
+    margin-bottom: 12px;
+  }
+  .hero p {
+    font-size: 0.82rem;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  /* ── FILTERS ── */
+  .filters {
+    padding: 0 48px 32px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .filter-btn {
+    padding: 8px 20px;
+    border: 1px solid rgba(0,0,0,0.15);
+    background: transparent;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.25s;
+    border-radius: 2px;
+  }
+  .filter-btn:hover {
+    border-color: var(--dark);
+    color: var(--dark);
+  }
+  .filter-btn.active {
+    background: var(--dark);
+    border-color: var(--dark);
+    color: #fff;
+  }
+
+  /* ── GRID ── */
+  .grid {
+    padding: 0 48px 80px;
+    columns: 3;
+    column-gap: var(--card-gap);
+  }
+  @media (max-width: 900px) {
+    .grid { columns: 2; }
+    header, .hero, .filters, .grid { padding-left: 24px; padding-right: 24px; }
+  }
+  @media (max-width: 560px) {
+    .grid { columns: 1; }
+  }
+
+  .card {
+    break-inside: avoid;
+    margin-bottom: var(--card-gap);
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    border-radius: 2px;
+    transition: opacity 0.3s, transform 0.3s;
+  }
+  .card.hidden {
+    display: none;
+  }
+  .card img {
+    display: block;
+    width: 100%;
+    height: auto;
+    transition: transform 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  }
+  .card:hover img { transform: scale(1.04); }
+
+  .card-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(20,18,14,0.7) 0%, transparent 55%);
+    opacity: 0;
+    transition: opacity 0.35s;
+    display: flex;
+    align-items: flex-end;
+    padding: 20px;
+  }
+  .card:hover .card-overlay { opacity: 1; }
+
+  .card-info {
+    color: #fff;
+  }
+  .card-category {
+    font-size: 0.65rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+  .card-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.15rem;
+    font-weight: 300;
+    font-style: italic;
+  }
+
+  /* ── LIGHTBOX ── */
+  .lightbox {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: rgba(14, 12, 10, 0.94);
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    animation: fadeIn 0.3s ease;
+  }
+  .lightbox.open { display: flex; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  .lightbox-inner {
+    position: relative;
+    max-width: 900px;
+    width: 100%;
+    animation: zoomIn 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  }
+  @keyframes zoomIn {
+    from { transform: scale(0.92); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  .lightbox-img {
+    width: 100%;
+    max-height: 80vh;
+    object-fit: contain;
+    border-radius: 2px;
+    display: block;
+  }
+
+  .lightbox-caption {
+    margin-top: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .lightbox-caption-left .lc-cat {
+    font-size: 0.65rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+  .lightbox-caption-left .lc-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.4rem;
+    font-style: italic;
+    font-weight: 300;
+    color: #e8e4da;
+  }
+  .lightbox-counter {
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+  }
+
+  .lightbox-close {
+    position: absolute;
+    top: -44px;
+    right: 0;
+    background: none;
+    border: none;
+    color: #e8e4da;
+    font-size: 1.6rem;
+    cursor: pointer;
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0.7;
+    transition: opacity 0.2s;
+  }
+  .lightbox-close:hover { opacity: 1; }
+
+  .lightbox-nav {
+    position: fixed;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.12);
+    color: #e8e4da;
+    font-size: 1.2rem;
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    border-radius: 50%;
+    transition: all 0.2s;
+    backdrop-filter: blur(4px);
+  }
+  .lightbox-nav:hover {
+    background: rgba(255,255,255,0.18);
+    border-color: rgba(255,255,255,0.3);
+  }
+  .lightbox-prev { left: 24px; }
+  .lightbox-next { right: 24px; }
+
+  /* ── FOOTER ── */
+  footer {
+    text-align: center;
+    padding: 32px 48px;
+    border-top: 1px solid rgba(0,0,0,0.08);
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Portfolio</div>
+  <nav>
+    <a>Accueil</a>
+    <a>À propos</a>
+    <a>Contact</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <h1>L'œil qui capture</h1>
+  <p>Photographie — Collection 2024</p>
+</section>
+
+<div class="filters">
+  <button class="filter-btn active" data-filter="all">Tout</button>
+  <button class="filter-btn" data-filter="art">Art</button>
+  <button class="filter-btn" data-filter="food">Food</button>
+  <button class="filter-btn" data-filter="nature">Nature</button>
+  <button class="filter-btn" data-filter="street">Street</button>
+</div>
+
+<div class="grid" id="grid">
+
+  <!-- ART -->
+  <div class="card" data-category="art" data-title="Abstraction I" data-index="0">
+    <img src="https://images.unsplash.com/photo-1547891654-e66ed7ebb968?w=600&q=80" alt="Art abstrait">
+    <div class="card-overlay">
+      <div class="card-info">
+        <div class="card-category">Art</div>
+        <div class="card-title">Abstraction I</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" data-category="food" data-title="Saveurs dorées" data-index="1">
+    <img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=600&q=80" alt="Food">
+    <div class="card-overlay">
+      <div class="card-info">
+        <div class="card-category">Food</div>
+        <div class="card-title">Saveurs dorées</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" data-category="nature" data-title="Forêt boréale" data-index="2">
+    <img src="https://images.unsplash.com/photo-1448375240586-882707db888b?w=600&q=80" alt="Nature">
+    <div class="card-overlay">
+      <div class="card-info">
+        <div class="card-category">Nature</div>
+        <div class="card-title">Forêt boréale</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" data-category="street" data-title="Nuit urbaine" data-index="3">
+    <img src="https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=600&q=80" alt="Street">
+    <div class="card-overlay">
+      <div class="card-info">
+        <div class="card-category">Street</div>
+        <div class="card-title">Nuit urbaine</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" data-category="art" data-title="Lignes & Formes" data-index="4">
+    <img src="https://images.unsplash.com/photo-1536924940846-227afb31e2a5?w=600&q=80" alt="Art">
+    <div class="card-overlay">
+      <div class="card-info">
+        <div class="card-category">Art</div>
+        <div class="card-title">Lignes & Formes</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" data-category="food" data-title="Petit déjeuner" data-index="5">
+    <img src="https://images.unsplash.com/photo-1533089860892-a7c6f0a88666?w=600&q=80" alt="Food">
+    <div class="card-overlay">
+      <div class="card-info">
+        <div class="card-category">Food</div>
+        <div class="card-title">Petit déjeuner</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" data-category="nature" data-title="Aube sur la mer" data-index="6">
+    <img src="https://images.unsplash.com/photo-1505118380757-91f5f5632de0?w=600&q=80" alt="Nature">
+    <div class="card-overlay">
+      <div class="card-info">
+        <div class="card-category">Nature</div>
+        <div class="card-title">Aube sur la mer</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" data-category="street" data-title="Passages parisiens" data-index="7">
+    <img src="https://images.unsplash.com/photo-1499856871958-5b9627545d1a?w=600&q=80" alt="Street">
+    <div class="card-overlay">
+      <div class="card-info">
+        <div class="card-category">Street</div>
+        <div class="card-title">Passages parisiens</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" data-category="nature" data-title="Montagne silencieuse" data-index="8">
+    <img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=600&q=80" alt="Nature">
+    <div class="card-overlay">
+      <div class="card-info">
+        <div class="card-category">Nature</div>
+        <div class="card-title">Montagne silencieuse</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" data-category="art" data-title="Couleurs vives" data-index="9">
+    <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=600&q=80" alt="Art">
+    <div class="card-overlay">
+      <div class="card-info">
+        <div class="card-category">Art</div>
+        <div class="card-title">Couleurs vives</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" data-category="food" data-title="Cuisine du marché" data-index="10">
+    <img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=600&q=80" alt="Food">
+    <div class="card-overlay">
+      <div class="card-info">
+        <div class="card-category">Food</div>
+        <div class="card-title">Cuisine du marché</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" data-category="street" data-title="Reflets de pluie" data-index="11">
+    <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&q=80" alt="Street">
+    <div class="card-overlay">
+      <div class="card-info">
+        <div class="card-category">Street</div>
+        <div class="card-title">Reflets de pluie</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- LIGHTBOX -->
+<div class="lightbox" id="lightbox">
+  <button class="lightbox-nav lightbox-prev" id="lbPrev">&#8592;</button>
+  <div class="lightbox-inner">
+    <button class="lightbox-close" id="lbClose">&#10005;</button>
+    <img class="lightbox-img" id="lbImg" src="" alt="">
+    <div class="lightbox-caption">
+      <div class="lightbox-caption-left">
+        <div class="lc-cat" id="lbCat"></div>
+        <div class="lc-title" id="lbTitle"></div>
+      </div>
+      <div class="lightbox-counter" id="lbCounter"></div>
+    </div>
+  </div>
+  <button class="lightbox-nav lightbox-next" id="lbNext">&#8594;</button>
+</div>
+
+<footer>
+  &copy; 2024 — Tous droits réservés
+</footer>
+
+<script>
+  // ── FILTER LOGIC ──
+  const filterBtns = document.querySelectorAll('.filter-btn');
+  const cards = document.querySelectorAll('.card');
+  let activeFilter = 'all';
+
+  filterBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      filterBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeFilter = btn.dataset.filter;
+
+      cards.forEach(card => {
+        const cat = card.dataset.category;
+        if (activeFilter === 'all' || cat === activeFilter) {
+          card.classList.remove('hidden');
+        } else {
+          card.classList.add('hidden');
+        }
+      });
+      updateVisibleCards();
+    });
+  });
+
+  // ── LIGHTBOX LOGIC ──
+  const lightbox = document.getElementById('lightbox');
+  const lbImg = document.getElementById('lbImg');
+  const lbCat = document.getElementById('lbCat');
+  const lbTitle = document.getElementById('lbTitle');
+  const lbCounter = document.getElementById('lbCounter');
+  const lbClose = document.getElementById('lbClose');
+  const lbPrev = document.getElementById('lbPrev');
+  const lbNext = document.getElementById('lbNext');
+
+  let visibleCards = [];
+  let currentLbIndex = 0;
+
+  function updateVisibleCards() {
+    visibleCards = Array.from(cards).filter(c => !c.classList.contains('hidden'));
+  }
+  updateVisibleCards();
+
+  function openLightbox(cardIndex) {
+    // cardIndex is position in visibleCards
+    currentLbIndex = cardIndex;
+    renderLightbox();
+    lightbox.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function renderLightbox() {
+    const card = visibleCards[currentLbIndex];
+    const img = card.querySelector('img');
+    lbImg.src = img.src;
+    lbImg.alt = img.alt;
+    lbCat.textContent = card.dataset.category.toUpperCase();
+    lbTitle.textContent = card.dataset.title;
+    lbCounter.textContent = (currentLbIndex + 1) + ' / ' + visibleCards.length;
+  }
+
+  function closeLightbox() {
+    lightbox.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  cards.forEach(card => {
+    card.addEventListener('click', () => {
+      const idx = visibleCards.indexOf(card);
+      if (idx !== -1) openLightbox(idx);
+    });
+  });
+
+  lbClose.addEventListener('click', closeLightbox);
+
+  lightbox.addEventListener('click', e => {
+    if (e.target === lightbox) closeLightbox();
+  });
+
+  lbPrev.addEventListener('click', () => {
+    currentLbIndex = (currentLbIndex - 1 + visibleCards.length) % visibleCards.length;
+    renderLightbox();
+  });
+
+  lbNext.addEventListener('click', () => {
+    currentLbIndex = (currentLbIndex + 1) % visibleCards.length;
+    renderLightbox();
+  });
+
+  document.addEventListener('keydown', e => {
+    if (!lightbox.classList.contains('open')) return;
+    if (e.key === 'Escape') closeLightbox();
+    if (e.key === 'ArrowLeft') lbPrev.click();
+    if (e.key === 'ArrowRight') lbNext.click();
+  });
+</script>
+</body>
+</html>
